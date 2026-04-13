@@ -108,8 +108,9 @@ export default async function LecturerGradesPage() {
               </p>
             </div>
           ) : submissions.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
+            <div className="overflow-x-auto scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent">
+              <div className="inline-block min-w-full align-middle">
+                <table className="min-w-full text-left">
                 <thead>
                   <tr className="bg-slate-50/50 border-b border-slate-100">
                     <th className="py-4 px-8 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Student Name</th>
@@ -186,6 +187,7 @@ export default async function LecturerGradesPage() {
                 </tbody>
               </table>
             </div>
+          </div>
           ) : (
             <div className="p-20 text-center">
               <div className="w-16 h-16 bg-slate-50 text-slate-300 rounded-3xl flex items-center justify-center mx-auto mb-6">

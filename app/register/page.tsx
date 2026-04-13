@@ -5,11 +5,12 @@ import { auth, db } from '@/lib/firebase/client'
 import { createUserWithEmailAndPassword } from 'firebase/auth'
 import { createSession } from '@/app/auth/actions'
 import Link from 'next/link'
-import { Mail, Lock, User, Users, UserPlus, ChevronRight, GraduationCap, ShieldCheck } from 'lucide-react'
+import { Mail, Lock, User, Users, UserPlus, ChevronRight, GraduationCap, ShieldCheck, Eye, EyeOff } from 'lucide-react'
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [fullName, setFullName] = useState('')
   const [role, setRole] = useState('student')
   const [error, setError] = useState('')
@@ -127,14 +128,23 @@ export default function RegisterPage() {
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
                   <Lock className="w-3 h-3 text-blue-600" /> Password
                 </label>
-                <input 
-                  type="password" 
-                  placeholder="••••••••" 
-                  value={password} 
-                  onChange={e => setPassword(e.target.value)} 
-                  className="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-slate-900 placeholder:text-slate-400 shadow-sm"
-                  required 
-                />
+                <div className="relative group">
+                  <input 
+                    type={showPassword ? "text" : "password"} 
+                    placeholder="••••••••" 
+                    value={password} 
+                    onChange={e => setPassword(e.target.value)} 
+                    className="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 pr-11 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-slate-900 placeholder:text-slate-400 shadow-sm"
+                    required 
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-500 transition-colors focus:outline-none"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-2">

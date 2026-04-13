@@ -2,8 +2,9 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LogOut, BookOpen, FileText, CheckSquare, LayoutDashboard, PlusCircle, GraduationCap } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { LogOut, BookOpen, FileText, CheckSquare, LayoutDashboard, PlusCircle, GraduationCap, Menu, X } from "lucide-react"
+import { cn } from "../../lib/utils"
+import { useState } from "react"
 
 export interface SidebarItem {
   name: string
@@ -22,9 +23,31 @@ const IconMap = {
 
 export function Sidebar({ items, role }: { items: SidebarItem[], role: string }) {
   const pathname = usePathname()
+  const [isOpen, setIsOpen] = useState(false)
 
   return (
-    <div className="w-64 bg-gradient-to-b from-blue-950 via-blue-900 to-indigo-950 text-white flex flex-col h-screen fixed left-0 top-0 shadow-xl z-20">
+    <>
+      {/* Mobile Menu Toggle Button */}
+      <button 
+        onClick={() => setIsOpen(!isOpen)}
+        className="lg:hidden fixed top-6 left-6 z-50 p-3 bg-blue-950 text-white rounded-2xl shadow-lg border border-white/10"
+      >
+        {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+      </button>
+
+      {/* Backdrop for Mobile */}
+      {isOpen && (
+        <div 
+          className="fixed inset-0 bg-blue-950/40 backdrop-blur-sm z-40 lg:hidden"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
+
+      {/* Sidebar Container */}
+      <div className={cn(
+        "w-64 bg-gradient-to-b from-blue-950 via-blue-900 to-indigo-950 text-white flex flex-col h-screen fixed left-0 top-0 shadow-xl z-50 transition-transform duration-300 lg:translate-x-0",
+        isOpen ? "translate-x-0" : "-translate-x-full"
+      )}>
       <div className="p-8 border-b border-white/10">
         <h2 className="text-2xl font-black tracking-tighter text-white">
           <span className="text-blue-400">NOUN</span> LMS
@@ -72,6 +95,7 @@ export function Sidebar({ items, role }: { items: SidebarItem[], role: string })
           </button>
         </form>
       </div>
-    </div>
+      </div>
+    </>
   )
 }
