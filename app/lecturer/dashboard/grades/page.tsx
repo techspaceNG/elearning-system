@@ -4,7 +4,7 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { GradeInput } from "@/components/GradeInput"
 import { SubmissionModal } from "@/components/SubmissionModal"
-import { Search } from "lucide-react"
+import { CheckCircle, Clock, Download, GraduationCap, ChevronRight, Search } from "lucide-react"
 
 export const dynamic = 'force-dynamic'
 
