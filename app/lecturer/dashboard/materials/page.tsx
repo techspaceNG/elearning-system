@@ -4,6 +4,8 @@ import { cookies } from "next/headers"
 import { MaterialManager } from "@/components/MaterialManager"
 import { FileText, Plus, BookOpen, ExternalLink, ChevronRight } from "lucide-react"
 
+export const dynamic = 'force-dynamic'
+
 export default async function LecturerMaterialsPage() {
   const cookieStore = await cookies()
   const sessionCookie = cookieStore.get('__session')?.value

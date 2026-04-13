@@ -4,6 +4,8 @@ import { cookies } from "next/headers"
 import { StudentAssignmentCard } from "@/components/StudentAssignmentCard"
 import { CheckSquare } from "lucide-react"
 
+export const dynamic = 'force-dynamic'
+
 export default async function AssignmentsPage() {
   const cookieStore = await cookies()
   const session = cookieStore.get("__session")?.value

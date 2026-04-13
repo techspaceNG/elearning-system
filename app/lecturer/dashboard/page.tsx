@@ -5,6 +5,8 @@ import { redirect } from "next/navigation"
 import { CreateCourseButton } from "@/components/CreateCourseButton"
 import { BookOpen, CheckSquare, Clock, GraduationCap, Plus, ChevronRight } from "lucide-react"
 
+export const dynamic = 'force-dynamic'
+
 export default async function LecturerDashboard() {
   const cookieStore = await cookies()
   const sessionCookie = cookieStore.get('__session')?.value

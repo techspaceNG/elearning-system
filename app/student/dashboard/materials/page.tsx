@@ -2,6 +2,8 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { adminDb } from "@/lib/firebase/admin"
 import { FileText, Download, ChevronRight, BookOpen } from "lucide-react"
 
+export const dynamic = 'force-dynamic'
+
 export default async function MaterialsPage() {
   const materialsSnapshot = await adminDb.collection("materials").limit(10).get()
   const materials = materialsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))

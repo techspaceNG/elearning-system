@@ -4,6 +4,8 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { BookOpen, Clock, Calendar, GraduationCap, ChevronRight } from "lucide-react"
 
+export const dynamic = 'force-dynamic'
+
 export default async function StudentDashboard() {
   const cookieStore = await cookies()
   const sessionCookie = cookieStore.get('__session')?.value

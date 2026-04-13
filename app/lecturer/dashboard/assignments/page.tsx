@@ -5,6 +5,8 @@ import { CreateAssignmentButton } from "@/components/CreateAssignmentButton"
 import { AssignmentCard } from "@/components/AssignmentCard"
 import { ClipboardList, Plus, BookOpen } from "lucide-react"
 
+export const dynamic = 'force-dynamic'
+
 export default async function LecturerAssignmentsPage() {
   const cookieStore = await cookies()
   const sessionCookie = cookieStore.get('__session')?.value
