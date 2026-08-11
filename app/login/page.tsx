@@ -1,171 +1,103 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
 import { useState } from 'react'
-import { auth } from '@/lib/firebase/client'
+import { ArrowLeft, Eye, EyeOff, Hash, Lock } from 'lucide-react'
 import { signInWithEmailAndPassword } from 'firebase/auth'
 import { createSession } from '@/app/auth/actions'
-import Link from 'next/link'
-import { Mail, Lock, LogIn, ChevronRight, GraduationCap, ShieldCheck, Eye, EyeOff } from 'lucide-react'
+import { getClientAuth } from '@/lib/firebase/client'
+import { loginAuthEmail } from '@/lib/student-registration'
+
+const portalName = 'Directorate of Continuing Education'
+const collegeName = 'Federal College of Education (Technical), Bichi'
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleLogin = async (event: React.FormEvent) => {
+    event.preventDefault()
     setLoading(true)
     setError('')
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password)
-      const idToken = await userCredential.user.getIdToken()
-      await createSession(idToken)
-    } catch (err: any) {
-      setError(err.message)
+      const userCredential = await signInWithEmailAndPassword(getClientAuth(), loginAuthEmail(identifier), password)
+      await createSession(await userCredential.user.getIdToken())
+    } catch (caught: unknown) {
+      if (isNavigationSignal(caught)) return
+      setError('Unable to sign in. Check your registration number and password, then try again.')
       setLoading(false)
     }
   }
 
   return (
-    <div className="flex min-h-screen bg-white">
-      {/* Left Pane: Hero Section */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-950 items-center justify-center p-12 overflow-hidden">
-        <div className="relative z-10 max-w-xl text-center">
-          <div className="inline-flex items-center justify-center p-4 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 mb-8 animate-in fade-in zoom-in duration-700">
-            <GraduationCap className="w-12 h-12 text-blue-400" />
-          </div>
-          <h1 className="text-5xl font-black text-white tracking-tight leading-tight animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100">
-            Welcome to <span className="text-blue-400">NOUN</span> E-Learning
-          </h1>
-          <p className="mt-6 text-xl text-blue-100/80 font-medium leading-relaxed animate-in fade-in slide-in-from-bottom-4 duration-700 delay-200">
-            Empowering your academic journey with a modern, seamless digital learning experience.
-          </p>
-          
-          <div className="mt-12 grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300">
-            <div className="p-4 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 text-left">
-              <ShieldCheck className="w-5 h-5 text-blue-400 mb-2" />
-              <p className="text-white font-bold text-sm">Secure Access</p>
-              <p className="text-blue-200/60 text-xs mt-1">Enterprise-grade security for your data.</p>
-            </div>
-            <div className="p-4 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 text-left">
-              <LogIn className="w-5 h-5 text-blue-400 mb-2" />
-              <p className="text-white font-bold text-sm">Single Sign-On</p>
-              <p className="text-blue-200/60 text-xs mt-1">Use your institutional credentials.</p>
+    <main className="min-h-screen bg-[#f5f5f7] px-5 py-5 sm:px-8 sm:py-8">
+      <div className="mx-auto flex min-h-[calc(100vh-2.5rem)] max-w-6xl overflow-hidden rounded-[2rem] border border-black/5 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.10)] sm:min-h-[calc(100vh-4rem)]">
+        <section className="relative hidden w-[48%] flex-col justify-between overflow-hidden bg-[#071a3a] p-12 text-white lg:flex">
+          <div className="absolute -left-32 -top-24 h-96 w-96 rounded-full bg-[#3b82f6]/30 blur-3xl" />
+          <div className="absolute -bottom-48 -right-24 h-[32rem] w-[32rem] rounded-full bg-cyan-300/15 blur-3xl" />
+          <div className="relative">
+            <Brand light />
+            <div className="mt-24 max-w-lg">
+              <p className="text-sm font-medium tracking-wide text-blue-200">YOUR LEARNING SPACE</p>
+              <h1 className="mt-5 text-5xl font-semibold leading-[1.08] tracking-[-0.045em]">Learn with purpose. Progress with confidence.</h1>
+              <p className="mt-6 max-w-md text-lg leading-8 text-slate-300">Access your courses, learning materials, assignments and academic updates in one focused place.</p>
             </div>
           </div>
+          <p className="relative text-sm text-slate-300">Secure access for students, lecturers and administrators.</p>
+        </section>
 
-          <div className="mt-12 p-4 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-400">
-            <p className="text-blue-200/40 text-[10px] uppercase font-bold tracking-[0.2em] mb-1">Project Credits</p>
-            <p className="text-white text-sm font-medium">
-              Designed by <span className="text-blue-400 font-bold">Auwal Abdullahi Yusuf</span>
-            </p>
-            <p className="text-blue-200/60 text-xs mt-0.5">Matric No: NOU221138797</p>
-          </div>
-        </div>
-        
-        {/* Decorative elements */}
-        <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-[120px]" />
-        <div className="absolute bottom-0 right-0 translate-x-1/4 translate-y-1/4 w-[600px] h-[600px] bg-indigo-500/20 rounded-full blur-[120px]" />
-      </div>
-
-      {/* Right Pane: Login Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12 md:p-16 lg:p-24 bg-slate-50/30">
-        <div className="w-full max-w-md animate-in fade-in slide-in-from-right-8 duration-700">
-          <div className="lg:hidden text-center mb-10">
-             <h1 className="text-3xl font-black text-blue-900 tracking-tighter">NOUN LMS</h1>
-          </div>
-          
-          <div className="mb-10">
-            <h2 className="text-3xl font-bold text-slate-900 tracking-tight">Sign In</h2>
-            <p className="text-slate-500 font-medium mt-2 leading-relaxed">Please enter your details to access your portal.</p>
-          </div>
-
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2" htmlFor="email">
-                <Mail className="w-3 h-3 text-blue-600" /> Email Address
-              </label>
-              <div className="relative group">
-                <input 
-                  id="email"
-                  type="email" 
-                  placeholder="you@noun.edu.ng" 
-                  value={email} 
-                  onChange={e => setEmail(e.target.value)} 
-                  className="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3.5 pl-11 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-slate-900 placeholder:text-slate-400 shadow-sm"
-                  required 
-                />
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
-              </div>
+        <section className="flex w-full items-center justify-center px-6 py-12 sm:px-12 lg:w-[52%] lg:px-16">
+          <div className="w-full max-w-[25rem]">
+            <div className="flex items-center justify-between lg:block"><div className="lg:hidden"><Brand /></div><Link href="/" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-[#0071e3] transition hover:bg-[#e8f3ff] lg:absolute lg:right-8 lg:top-8"><ArrowLeft className="h-4 w-4" />Back to home</Link></div>
+            <div className="mb-9 mt-12 lg:mt-0">
+              <p className="text-sm font-medium text-blue-700">Welcome back</p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-[-0.035em] text-[#1d1d1f]">Sign in to your portal.</h2>
+              <p className="mt-3 text-[15px] leading-6 text-[#6e6e73]">Use your institutional account to continue.</p>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2" htmlFor="password">
-                <Lock className="w-3 h-3 text-blue-600" /> Password
-              </label>
-              <div className="relative group">
-                <input 
-                  id="password"
-                  type={showPassword ? "text" : "password"} 
-                  placeholder="••••••••" 
-                  value={password} 
-                  onChange={e => setPassword(e.target.value)} 
-                  className="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3.5 pl-11 pr-11 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-slate-900 placeholder:text-slate-400 shadow-sm"
-                  required 
-                />
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-500 transition-colors focus:outline-none"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            <form onSubmit={handleLogin} className="space-y-5">
+              <Field label="Registration number" icon={<Hash className="h-4 w-4" />}>
+                <input id="registrationNumber" type="text" autoComplete="username" placeholder="e.g. FCE/B/2026/001" value={identifier} onChange={(event) => setIdentifier(event.target.value.toUpperCase())} required className="field-input" />
+              </Field>
+              <Field label="Password" icon={<Lock className="h-4 w-4" />}>
+                <input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="••••••••" value={password} onChange={(event) => setPassword(event.target.value)} required className="field-input pr-12" />
+                <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-2 text-[#6e6e73] transition hover:bg-black/5 hover:text-[#1d1d1f]">
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
-              </div>
-            </div>
-
-            {error && (
-              <div className="bg-red-50 text-red-600 p-4 rounded-xl text-sm font-medium border border-red-100 flex items-center gap-2 animate-in shake duration-500">
-                <div className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
-                {error}
-              </div>
-            )}
-
-            <button 
-              disabled={loading} 
-              className="group/btn w-full bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-2xl px-4 py-4 font-bold transition-all shadow-lg shadow-blue-200 hover:shadow-blue-300 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:translate-y-0 flex items-center justify-center gap-2"
-            >
-              {loading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Authenticating...
-                </>
-              ) : (
-                <>
-                  Sign In
-                  <ChevronRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-                </>
-              )}
-            </button>
-          </form>
-
-          <div className="mt-10 text-center">
-            <p className="text-slate-500 font-medium">
-              Don't have an account?{' '}
-              <Link href="/register" className="text-blue-600 hover:text-blue-700 font-bold decoration-2 underline-offset-4 hover:underline transition-all">
-                Create one now
-              </Link>
-            </p>
+              </Field>
+              {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+              <button disabled={loading} className="w-full rounded-full bg-[#0071e3] px-5 py-3.5 text-[15px] font-medium text-white transition hover:bg-[#0077ed] disabled:cursor-not-allowed disabled:opacity-60">
+                {loading ? 'Signing in…' : 'Sign in'}
+              </button>
+            </form>
+            <p className="mt-7 text-center text-sm text-[#6e6e73]">New to the portal? <Link href="/register" className="font-medium text-[#0071e3] hover:underline">Create an account</Link></p>
+            <p className="mt-3 text-center text-sm text-[#6e6e73]"><Link href="/lecturer" className="font-medium text-[#0071e3] hover:underline">Lecturer sign in</Link></p>
+            <Footer />
           </div>
-          <div className="mt-20 pt-8 border-t border-slate-100 flex flex-col items-center gap-4">
-             <p className="text-slate-400 text-xs font-bold uppercase tracking-[0.3em]">
-               Powered by <span className="text-blue-600">TechspaceNG</span>
-             </p>
-          </div>
-        </div>
+        </section>
       </div>
-    </div>
+      <style jsx>{`.field-input{width:100%;border:1px solid #d2d2d7;border-radius:12px;background:#fff;padding:12px 14px;color:#1d1d1f;outline:none;transition:border-color .2s,box-shadow .2s}.field-input::placeholder{color:#86868b}.field-input:focus{border-color:#0071e3;box-shadow:0 0 0 4px rgba(0,113,227,.14)}`}</style>
+    </main>
   )
+}
+
+function Brand({ light = false }: { light?: boolean }) {
+  return <div className="flex items-center gap-3"><Image src="/logo.png" alt="Directorate of Continuing Education, Federal College of Education (Technical) Bichi logo" width={48} height={48} className="h-12 w-12 rounded-xl object-contain" priority /><div><p className={`text-sm font-semibold leading-5 ${light ? 'text-white' : 'text-[#1d1d1f]'}`}>{portalName}</p><p className={`text-xs leading-5 ${light ? 'text-slate-300' : 'text-[#6e6e73]'}`}>{collegeName}</p></div></div>
+}
+
+function Field({ label, icon, children }: { label: string; icon: React.ReactNode; children: React.ReactNode }) {
+  return <label className="block"><span className="mb-2 flex items-center gap-2 text-sm font-medium text-[#3a3a3c]">{icon}{label}</span><span className="relative block">{children}</span></label>
+}
+
+function Footer() {
+  return <footer className="mt-12 border-t border-[#e8e8ed] pt-6 text-center text-xs leading-5 text-[#86868b]">Powered by <a className="text-[#0071e3] hover:underline" href="https://techspacen.com.ng">techspacen.com.ng</a><span className="mx-1.5">·</span><a className="text-[#0071e3] hover:underline" href="mailto:support@techspacen.com.ng">Support</a></footer>
+}
+
+function isNavigationSignal(error: unknown) {
+  const value = error as { digest?: unknown; message?: unknown } | null
+  return typeof value?.digest === 'string' && value.digest.startsWith('NEXT_REDIRECT') || typeof value?.message === 'string' && value.message.includes('NEXT_REDIRECT')
 }
