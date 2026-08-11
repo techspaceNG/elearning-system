@@ -1,49 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { adminAuth, adminStorage } from '@/lib/firebase/admin'
+import { adminAuth, adminDb, adminStorage } from '@/lib/firebase/admin'
 import { cookies } from 'next/headers'
+import { enforceSessionActivity } from '@/lib/auth'
 
-// Note: Removed edge runtime because firebase-admin requires Node.js standard libraries
+const fileTypes: Record<string, { extension: string; maxSize: number; roles: Array<'student' | 'lecturer'> }> = {
+  'application/pdf': { extension: 'pdf', maxSize: 16 * 1024 * 1024, roles: ['student', 'lecturer'] },
+  'application/msword': { extension: 'doc', maxSize: 16 * 1024 * 1024, roles: ['student', 'lecturer'] },
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': { extension: 'docx', maxSize: 16 * 1024 * 1024, roles: ['student', 'lecturer'] },
+  'audio/mpeg': { extension: 'mp3', maxSize: 128 * 1024 * 1024, roles: ['lecturer'] },
+  'audio/wav': { extension: 'wav', maxSize: 128 * 1024 * 1024, roles: ['lecturer'] },
+  'video/mp4': { extension: 'mp4', maxSize: 512 * 1024 * 1024, roles: ['lecturer'] },
+}
 
 export async function POST(request: NextRequest) {
   try {
-    const formData = await request.formData()
-    const file = formData.get('file') as File
-    const bucketName = formData.get('bucket') as string || 'materials'
-    const filePath = formData.get('filePath') as string || `${Date.now()}-${file.name}`
+    const sessionCookie = (await cookies()).get('__session')?.value
+    if (!sessionCookie) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const claims = await adminAuth.verifySessionCookie(sessionCookie, true)
+    const profile = await adminDb.collection('profiles').doc(claims.uid).get()
+    const role = profile.data()?.role
+    if ((role !== 'student' && role !== 'lecturer') || profile.data()?.isActive === false) return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+    await enforceSessionActivity(claims.uid, profile.data())
 
-    if (!file) {
-      return NextResponse.json({ error: 'No file provided' }, { status: 400 })
-    }
+    const file = (await request.formData()).get('file')
+    if (!(file instanceof File)) return NextResponse.json({ error: 'No file provided' }, { status: 400 })
+    const policy = fileTypes[file.type]
+    if (!policy || !policy.roles.includes(role) || file.size <= 0 || file.size > policy.maxSize) return NextResponse.json({ error: 'This file type or size is not allowed.' }, { status: 400 })
 
-    const cookieStore = await cookies()
-    const sessionCookie = cookieStore.get('__session')?.value
-
-    if (!sessionCookie) {
-       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-
-    // Authenticate user via Session Cookie
-    const decodedToken = await adminAuth.verifySessionCookie(sessionCookie, true)
-    if (!decodedToken) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-
-    const buffer = Buffer.from(await file.arrayBuffer())
-    const bucket = adminStorage.bucket()
-    const fileRef = bucket.file(`${bucketName}/${filePath}`)
-    
-    await fileRef.save(buffer, {
-      metadata: {
-        contentType: file.type,
-      }
-    })
-    
-    // Make file public to generate a valid public URL
-    await fileRef.makePublic()
-    const publicUrl = fileRef.publicUrl()
-
-    return NextResponse.json({ url: publicUrl, path: `${bucketName}/${filePath}` })
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+    const objectPath = `private/${role}/${claims.uid}/${crypto.randomUUID()}.${policy.extension}`
+    const object = adminStorage.bucket().file(objectPath)
+    await object.save(Buffer.from(await file.arrayBuffer()), { metadata: { contentType: file.type, cacheControl: 'private, max-age=0' } })
+    const [url] = await object.getSignedUrl({ action: 'read', expires: Date.now() + 60 * 60 * 1000 })
+    return NextResponse.json({ url, path: objectPath })
+  } catch {
+    return NextResponse.json({ error: 'Unable to upload this file.' }, { status: 500 })
   }
 }

@@ -7,9 +7,10 @@ import { Check, Loader2, Save } from 'lucide-react'
 interface GradeInputProps {
   submissionId: string
   initialScore?: number
+  totalMarks?: number
 }
 
-export function GradeInput({ submissionId, initialScore }: GradeInputProps) {
+export function GradeInput({ submissionId, initialScore, totalMarks = 100 }: GradeInputProps) {
   const [score, setScore] = useState(initialScore?.toString() || '')
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -42,12 +43,12 @@ export function GradeInput({ submissionId, initialScore }: GradeInputProps) {
           value={score}
           onChange={(e) => setScore(e.target.value)}
           className="w-24 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all shadow-sm"
-          placeholder="0-100"
+          placeholder={`0-${totalMarks}`}
           min="0"
-          max="100"
+          max={totalMarks}
         />
         <div className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-300 pointer-events-none group-focus-within/input:opacity-0 transition-opacity">
-          /100
+          /{totalMarks}
         </div>
       </div>
       <button

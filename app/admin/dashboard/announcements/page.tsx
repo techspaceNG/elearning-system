@@ -1,0 +1,5 @@
+import { adminDb } from '@/lib/firebase/admin'
+import { requireRole } from '@/lib/auth'
+import { PortalAnnouncementManager, type PortalAnnouncement } from '@/components/admin/PortalAnnouncementManager'
+export const dynamic = 'force-dynamic'
+export default async function AdminAnnouncementsPage() { await requireRole('admin'); const announcements: PortalAnnouncement[] = (await adminDb.collection('portalAnnouncements').get()).docs.map((doc): PortalAnnouncement => { const data = doc.data(); return { id: doc.id, title: String(data.title || ''), body: String(data.body || ''), published: data.published === true, priority: data.priority === 'high' ? 'high' : 'normal' } }).sort((a, b) => a.title.localeCompare(b.title)); return <div className="space-y-8"><section><p className="text-sm font-medium text-slate-500">Administration</p><h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">Portal announcements</h1><p className="mt-2 text-slate-600">Publish time-sensitive information on the landing page.</p></section><PortalAnnouncementManager announcements={announcements} /></div> }
