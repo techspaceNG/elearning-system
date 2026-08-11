@@ -10,7 +10,6 @@ export function AssignmentCard({ assignment }: { assignment: any }) {
   const [title, setTitle] = useState(assignment.title)
   const [deadline, setDeadline] = useState(assignment.deadline)
   const [question, setQuestion] = useState(assignment.question || '')
-  const [totalMarks, setTotalMarks] = useState(String(assignment.totalMarks || 100))
   
   const [loading, setLoading] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -18,7 +17,7 @@ export function AssignmentCard({ assignment }: { assignment: any }) {
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    const res = await updateAssignment(assignment.id, { title, deadline, question, totalMarks: Number(totalMarks) })
+    const res = await updateAssignment(assignment.id, { title, deadline, question })
     if (res.success) {
       setIsEditing(false)
     }
@@ -47,7 +46,6 @@ export function AssignmentCard({ assignment }: { assignment: any }) {
               <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Assignment Title</label>
               <input type="text" value={title} onChange={e => setTitle(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-slate-900" required />
             </div>
-            <div className="space-y-2"><label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Total grade allocation</label><input type="number" min="1" max="1000" value={totalMarks} onChange={e => setTotalMarks(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-slate-900" required /></div>
             <div className="space-y-2">
               <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Question / Instructions</label>
               <textarea value={question} onChange={e => setQuestion(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-slate-900 resize-none" rows={4} required />
@@ -113,7 +111,7 @@ export function AssignmentCard({ assignment }: { assignment: any }) {
          )}
 
          <div className="mt-6 flex items-center justify-between text-slate-400">
-            <span className="text-[10px] font-bold uppercase tracking-widest">Total: {assignment.totalMarks || 100} marks</span>
+            <span className="text-[10px] font-bold uppercase tracking-widest">Lecturer Created</span>
             <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest bg-slate-50 px-2 py-1 rounded-lg">
                ID: {assignment.id.substring(0, 8)}
             </div>

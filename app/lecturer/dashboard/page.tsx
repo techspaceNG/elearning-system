@@ -2,7 +2,8 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { adminAuth, adminDb } from "@/lib/firebase/admin"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
-import { Bell, BookOpen, CheckSquare, Clock, GraduationCap, Plus, ChevronRight } from "lucide-react"
+import { CreateCourseButton } from "@/components/CreateCourseButton"
+import { BookOpen, CheckSquare, Clock, GraduationCap, Plus, ChevronRight } from "lucide-react"
 
 export const dynamic = 'force-dynamic'
 
@@ -50,7 +51,6 @@ export default async function LecturerDashboard() {
     { label: "Total Submissions", value: submissionsCount, icon: CheckSquare, color: "text-indigo-600", bg: "bg-indigo-50" },
     { label: "Pending Grades", value: pendingGradesCount, icon: Clock, color: "text-amber-600", bg: "bg-amber-50" },
   ]
-  const lecturerNotifications = (await adminDb.collection('notifications').where('recipientId', '==', uid).get()).docs.map((doc) => ({ id: doc.id, ...doc.data() })).filter((notification: any) => !notification.expiresAt || new Date(notification.expiresAt).getTime() > Date.now()).sort((first: any, second: any) => new Date(second.createdAt || 0).getTime() - new Date(first.createdAt || 0).getTime()).slice(0, 5)
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -65,7 +65,7 @@ export default async function LecturerDashboard() {
               Manage your courses, track student progress, and grade assignments effortlessly.
             </p>
           </div>
-          <p className="rounded-xl bg-white/10 px-4 py-3 text-sm font-medium text-blue-100">Courses are assigned by the administrator.</p>
+          <CreateCourseButton />
         </div>
         
         {/* Decorative Circles */}
@@ -89,8 +89,6 @@ export default async function LecturerDashboard() {
           </Card>
         ))}
       </div>
-
-      {lecturerNotifications.length > 0 && <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"><div className="mb-4 flex items-center gap-2"><Bell className="h-5 w-5 text-[#0071e3]" /><h2 className="text-lg font-semibold text-slate-950">Recent notifications</h2></div><div className="space-y-3">{lecturerNotifications.map((notification: any) => <article key={notification.id} className="rounded-2xl bg-slate-50 px-4 py-3"><p className="text-sm font-semibold text-slate-900">{notification.title}</p><p className="mt-1 text-sm text-slate-600">{notification.body}</p></article>)}</div></section>}
 
       {/* Courses Management */}
       <div className="space-y-6">
@@ -145,7 +143,7 @@ export default async function LecturerDashboard() {
               <Plus className="w-12 h-12 text-slate-300 mx-auto mb-4" />
               <p className="text-slate-500 font-medium text-lg">You haven't created any courses yet.</p>
               <p className="text-slate-400 text-sm mt-1 mb-8">Start by creating your first course to begin teaching.</p>
-              <p className="text-slate-500 text-sm">Ask the administrator to assign a course to you.</p>
+              <CreateCourseButton />
             </div>
           )}
         </div>

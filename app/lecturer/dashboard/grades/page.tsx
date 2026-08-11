@@ -178,7 +178,7 @@ export default async function LecturerGradesPage() {
                             </div>
                             <GradeInput 
                               submissionId={sub.id} 
-                              initialScore={sub.score} totalMarks={Number(assignmentsSnapshot.docs.find((doc) => doc.id === sub.assignmentId)?.data().totalMarks || 100)}
+                              initialScore={sub.score} 
                             />
                          </div>
                       </td>

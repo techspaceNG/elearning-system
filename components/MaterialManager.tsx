@@ -9,7 +9,6 @@ export function MaterialManager({ courses }: { courses: {id: string, title: stri
   const [courseId, setCourseId] = useState('')
   const [title, setTitle] = useState('')
   const [file, setFile] = useState<File | null>(null)
-  const [mediaType, setMediaType] = useState<'document' | 'audio' | 'video'>('document')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -36,14 +35,13 @@ export function MaterialManager({ courses }: { courses: {id: string, title: stri
       }
 
       // 2. Save metadata to Firestore
-      const res = await createMaterial({ title, courseId, fileUrl: uploadedFiles[0].url, mediaType })
+      const res = await createMaterial({ title, courseId, fileUrl: uploadedFiles[0].url })
       if (res.error) throw new Error(res.error)
 
       setSuccess("Material uploaded successfully!")
       setTitle('')
       setFile(null)
       setCourseId('')
-      setMediaType('document')
       
     } catch (err: any) {
       setError(err.message)
@@ -58,7 +56,7 @@ export function MaterialManager({ courses }: { courses: {id: string, title: stri
 
   return (
     <form onSubmit={handleUpload} className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
           <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Select Course</label>
           <select 
@@ -71,19 +69,6 @@ export function MaterialManager({ courses }: { courses: {id: string, title: stri
             {courses.map(c => (
               <option key={c.id} value={c.id}>{c.title}</option>
             ))}
-          </select>
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Material type</label>
-          <select
-            value={mediaType}
-            onChange={e => { setMediaType(e.target.value as 'document' | 'audio' | 'video'); setFile(null) }}
-            className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-slate-900 shadow-sm appearance-none cursor-pointer"
-          >
-            <option value="document">Document</option>
-            <option value="audio">Audio lesson</option>
-            <option value="video">Video lesson</option>
           </select>
         </div>
         
@@ -104,22 +89,8 @@ export function MaterialManager({ courses }: { courses: {id: string, title: stri
          <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Resource File</label>
          <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl p-8 hover:bg-slate-100/50 transition-colors">
            <FileUpload 
-             accept={mediaType === 'video' ? 'video/*' : mediaType === 'audio' ? 'audio/*' : '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt'}
-             label={mediaType === 'video' ? 'MP4, WebM, or other video up to 512MB' : mediaType === 'audio' ? 'MP3, WAV, or other audio up to 128MB' : 'PDF, Office documents, or text up to 16MB'}
-             onChange={e => {
-               const selected = e.target.files?.[0]
-               if (!selected) return
-               const typeMatches = mediaType === 'video' ? selected.type.startsWith('video/') : mediaType === 'audio' ? selected.type.startsWith('audio/') : !selected.type.startsWith('audio/') && !selected.type.startsWith('video/')
-               const limit = mediaType === 'video' ? 512 * 1024 * 1024 : mediaType === 'audio' ? 128 * 1024 * 1024 : 16 * 1024 * 1024
-               if (!typeMatches || selected.size > limit) {
-                 setFile(null)
-                 setError(`Choose a ${mediaType} file within the stated size limit.`)
-                 e.target.value = ''
-                 return
-               }
-               setError('')
-               setFile(selected)
-             }} 
+             label="PDF, DOCX up to 10MB" 
+             onChange={e => e.target.files && setFile(e.target.files[0])} 
            />
            {file && (
              <div className="mt-4 flex items-center gap-2 text-green-600 bg-green-50 p-3 rounded-xl border border-green-100 animate-in zoom-in duration-300">

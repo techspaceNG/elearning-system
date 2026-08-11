@@ -10,7 +10,6 @@ export function CreateAssignmentButton({ courses }: { courses: {id: string, titl
   const [title, setTitle] = useState('')
   const [question, setQuestion] = useState('')
   const [deadline, setDeadline] = useState('')
-  const [totalMarks, setTotalMarks] = useState('100')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -24,7 +23,7 @@ export function CreateAssignmentButton({ courses }: { courses: {id: string, titl
     setLoading(true)
     setError('')
     
-    const result = await createAssignment({ title, courseId, deadline, question, totalMarks: Number(totalMarks) })
+    const result = await createAssignment({ title, courseId, deadline, question })
     
     if (result.error) {
       setError(result.error)
@@ -35,7 +34,6 @@ export function CreateAssignmentButton({ courses }: { courses: {id: string, titl
       setCourseId('')
       setDeadline('')
       setQuestion('')
-      setTotalMarks('100')
       setLoading(false)
     }
   }
@@ -96,7 +94,6 @@ export function CreateAssignmentButton({ courses }: { courses: {id: string, titl
                       ))}
                     </select>
                   </div>
-                  <div className="space-y-2"><label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Total grade allocation</label><input type="number" min="1" max="1000" value={totalMarks} onChange={e => setTotalMarks(e.target.value)} required className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-900 font-medium" /></div>
 
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Task Title</label>

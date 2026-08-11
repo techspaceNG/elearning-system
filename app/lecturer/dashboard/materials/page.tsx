@@ -2,13 +2,9 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { adminAuth, adminDb } from "@/lib/firebase/admin"
 import { cookies } from "next/headers"
 import { MaterialManager } from "@/components/MaterialManager"
-import { FileText, Plus, BookOpen, ExternalLink, ChevronRight, Video, AudioLines } from "lucide-react"
+import { FileText, Plus, BookOpen, ExternalLink, ChevronRight } from "lucide-react"
 
 export const dynamic = 'force-dynamic'
-
-function materialLabel(mediaType: unknown) {
-  return mediaType === 'video' ? 'Video lesson' : mediaType === 'audio' ? 'Audio lesson' : 'Document'
-}
 
 export default async function LecturerMaterialsPage() {
   const cookieStore = await cookies()
@@ -78,8 +74,7 @@ export default async function LecturerMaterialsPage() {
               <CardContent>
                 <div className="flex items-center gap-2 text-slate-400 font-bold text-[10px] uppercase tracking-[0.2em] mb-4">
                   <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                  {material.mediaType === 'video' ? <Video className="h-3.5 w-3.5" /> : material.mediaType === 'audio' ? <AudioLines className="h-3.5 w-3.5" /> : <FileText className="h-3.5 w-3.5" />}
-                  <span>{materialLabel(material.mediaType)}</span>
+                  <span>Public Resource</span>
                 </div>
                 
                 <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-50">
