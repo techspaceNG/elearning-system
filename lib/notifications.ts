@@ -4,6 +4,7 @@ import { getEnrolledCourseContent } from '@/lib/enrollments'
 export type StudentNotification = {
   id: string
   source: 'announcement' | 'event'
+  type?: string
   courseId: string
   title: string
   body: string
@@ -36,6 +37,7 @@ export async function getStudentNotifications(studentId: string, courseIds: stri
   return sorted.map((notification, index) => ({
     id: notification.id,
     source: notification.source,
+    type: typeof notification.type === 'string' ? notification.type : undefined,
     courseId: String(notification.courseId || ''),
     title: String(notification.title || 'Course update'),
     body: String(notification.body || ''),
