@@ -4,6 +4,7 @@ import { adminAuth, adminDb } from '@/lib/firebase/admin'
 
 export type PortalRole = 'student' | 'lecturer' | 'admin'
 export const SESSION_IDLE_LIMIT_MS = 30 * 60 * 1000
+const ACTIVITY_WRITE_INTERVAL_MS = 60 * 1000
 
 export async function enforceSessionActivity(uid: string, profileData: Record<string, unknown> | undefined) {
   const lastActivity = profileData?.lastActivityAt
@@ -11,7 +12,11 @@ export async function enforceSessionActivity(uid: string, profileData: Record<st
   if (!Number.isNaN(lastActivityTime) && Date.now() - lastActivityTime > SESSION_IDLE_LIMIT_MS) {
     throw new Error('Session expired due to inactivity')
   }
-  await adminDb.collection('profiles').doc(uid).set({ lastActivityAt: new Date().toISOString() }, { merge: true })
+  // Authorisation still runs on every request. Only the non-critical activity
+  // timestamp write is throttled to avoid slowing down navigation.
+  if (Number.isNaN(lastActivityTime) || Date.now() - lastActivityTime >= ACTIVITY_WRITE_INTERVAL_MS) {
+    await adminDb.collection('profiles').doc(uid).set({ lastActivityAt: new Date().toISOString() }, { merge: true })
+  }
 }
 
 export async function requireRole(role: PortalRole) {

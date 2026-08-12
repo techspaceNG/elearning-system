@@ -64,7 +64,7 @@ export async function submitAssignment(data: { assignmentId: string, textAnswer?
       return { error: 'You must be enrolled in this course to submit this assignment' }
     }
     const deadline = new Date(assignment.data()?.deadline)
-    if (Number.isNaN(deadline.getTime()) || deadline.getTime() < Date.now()) return { error: 'This assignment is no longer accepting submissions' }
+    if (Number.isNaN(deadline.getTime()) || deadline.getTime() <= Date.now()) return { error: 'This assignment is no longer accepting submissions' }
 
     const textAnswer = typeof data.textAnswer === 'string' ? data.textAnswer.trim().slice(0, 10000) : ''
     const fileUrl = typeof data.fileUrl === 'string' && /^https:\/\//.test(data.fileUrl) ? data.fileUrl : ''

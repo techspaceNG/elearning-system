@@ -15,7 +15,7 @@ const studentMenuItems: any[] = [
 export default async function StudentLayout({ children }: { children: React.ReactNode }) {
   const { uid, profile } = await requireRole('student')
   const courseIds = await getEnrolledCourseIds(uid)
-  const notifications = await getStudentNotifications(uid, courseIds, 12)
+  const notifications = await getStudentNotifications(uid, courseIds, 6)
   return (
     <DashboardLayout items={studentMenuItems} role="student" header={<StudentDashboardHeader fullName={String(profile?.fullName || 'Student')} registrationNumber={String(profile?.registrationNumber || '')} notifications={notifications} />}>
       {children}

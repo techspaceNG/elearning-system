@@ -19,7 +19,7 @@ export async function getStudentNotifications(studentId: string, courseIds: stri
 
   const [announcements, eventSnapshot] = await Promise.all([
     getEnrolledCourseContent('announcements', courseIds, Math.max(limit * 3, limit)),
-    adminDb.collection('notifications').where('recipientId', '==', studentId).get(),
+    adminDb.collection('notifications').where('recipientId', '==', studentId).limit(Math.max(limit * 3, 12)).get(),
   ])
   type NotificationRecord = Record<string, unknown> & { id: string; source: 'announcement' | 'event' }
   const events: NotificationRecord[] = eventSnapshot.docs.filter((doc) => { const data = doc.data(); return !data.expiresAt || new Date(String(data.expiresAt)).getTime() > Date.now() }).map((doc) => ({ id: doc.id, ...doc.data(), source: 'event' }))
