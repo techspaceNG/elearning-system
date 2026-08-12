@@ -9,8 +9,10 @@ export const ourFileRouter = {
     pdf: { maxFileSize: "16MB", maxFileCount: 1 }, 
     text: { maxFileSize: "16MB", maxFileCount: 1 },
     blob: { maxFileSize: "16MB", maxFileCount: 1 },
-    audio: { maxFileSize: "128MB", maxFileCount: 1 },
-    video: { maxFileSize: "512MB", maxFileCount: 1 }
+    /* UploadThing supports binary size steps. Client-side validation enforces
+       the exact 10 MB and 50 MB product limits before upload begins. */
+    audio: { maxFileSize: "16MB", maxFileCount: 1 },
+    video: { maxFileSize: "64MB", maxFileCount: 1 }
   })
     .middleware(async ({ req }) => {
       const cookieHeader = req.headers.get('cookie') || ''

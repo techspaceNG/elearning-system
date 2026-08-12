@@ -9,6 +9,7 @@ const studentMenuItems: any[] = [
   { name: "My Courses", href: "/student/dashboard", iconName: "BookOpen" },
   { name: "Materials", href: "/student/dashboard/materials", iconName: "FileText" },
   { name: "Assignments", href: "/student/dashboard/assignments", iconName: "CheckSquare" },
+  { name: "Messages", href: "/student/dashboard/messages", iconName: "MessageCircle" },
 ]
 
 export default async function StudentLayout({ children }: { children: React.ReactNode }) {

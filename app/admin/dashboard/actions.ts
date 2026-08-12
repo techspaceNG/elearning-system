@@ -234,7 +234,7 @@ export async function createLecturer(data: { fullName: string; email: string; pa
   }
 }
 
-export async function savePortalSettings(data: { portalName: string; supportEmail: string; logoUrl?: string }) {
+export async function savePortalSettings(data: { portalName: string; supportEmail: string; logoUrl?: string; chatEnabled?: boolean }) {
   try {
     const adminId = await requireAdmin()
     const portalName = cleanName(data.portalName, 180)
@@ -242,7 +242,7 @@ export async function savePortalSettings(data: { portalName: string; supportEmai
     if (portalName.length < 3 || !/^\S+@\S+\.\S+$/.test(supportEmail)) return { error: 'Enter a portal name and a valid support email address.' }
     const logoUrl = data.logoUrl?.trim() || '/logo.png'
     if (!(logoUrl.startsWith('/') || /^https:\/\//.test(logoUrl))) return { error: 'Use a site path or an HTTPS address for the logo.' }
-    await adminDb.collection('settings').doc('portal').set({ portalName, supportEmail, logoUrl, updatedAt: new Date().toISOString(), updatedBy: adminId }, { merge: true })
+    await adminDb.collection('settings').doc('portal').set({ portalName, supportEmail, logoUrl, chatEnabled: data.chatEnabled !== false, updatedAt: new Date().toISOString(), updatedBy: adminId }, { merge: true })
     await recordAudit(adminId, 'portal_settings_updated', 'settings', 'portal', { portalName, supportEmail })
     revalidatePath('/admin/dashboard/settings')
     return { success: true }

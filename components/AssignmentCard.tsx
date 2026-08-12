@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
-import { deleteAssignment, updateAssignment } from '@/app/lecturer/dashboard/actions'
+import { deleteAssignment, extendAssignmentDeadline, updateAssignment } from '@/app/lecturer/dashboard/actions'
 import { Edit2, Trash2, Calendar, FileText, ChevronRight, Save, X } from 'lucide-react'
 
 export function AssignmentCard({ assignment }: { assignment: any }) {
@@ -14,6 +14,7 @@ export function AssignmentCard({ assignment }: { assignment: any }) {
   
   const [loading, setLoading] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [extending, setExtending] = useState(false)
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -31,6 +32,7 @@ export function AssignmentCard({ assignment }: { assignment: any }) {
     await deleteAssignment(assignment.id)
     setIsDeleting(false)
   }
+  const extend = async () => { const value = prompt('New deadline (YYYY-MM-DD):', String(assignment.deadline || '').slice(0, 10)); if (!value) return; setExtending(true); await extendAssignmentDeadline(assignment.id, value); setExtending(false) }
 
   if (isEditing) {
     return (
@@ -91,6 +93,7 @@ export function AssignmentCard({ assignment }: { assignment: any }) {
           <button onClick={handleDelete} disabled={isDeleting} className="p-2.5 bg-red-50 hover:bg-red-100 text-red-500 rounded-xl transition-all border border-red-50 shadow-sm" title="Delete">
             <Trash2 className="w-4 h-4" />
           </button>
+          <button onClick={extend} disabled={extending} className="rounded-xl bg-slate-100 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-200 disabled:opacity-50">Extend</button>
         </div>
       </CardHeader>
       <CardContent className="pt-6">

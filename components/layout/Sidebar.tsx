@@ -3,14 +3,14 @@
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
-import { BarChart3, KeyRound, LogOut, BookOpen, FileDown, FileText, CheckSquare, History, LayoutDashboard, Megaphone, PlusCircle, GraduationCap, Menu, X, Users, ShieldCheck, Landmark, Settings } from "lucide-react"
+import { BarChart3, KeyRound, LogOut, BookOpen, FileDown, FileText, CheckSquare, History, LayoutDashboard, Megaphone, PlusCircle, GraduationCap, Menu, X, Users, ShieldCheck, Landmark, Settings, MessageCircle } from "lucide-react"
 import { cn } from "../../lib/utils"
 import { useState } from "react"
 
 export interface SidebarItem {
   name: string
   href: string
-  iconName: "BarChart3" | "KeyRound" | "BookOpen" | "FileDown" | "FileText" | "CheckSquare" | "History" | "LayoutDashboard" | "Megaphone" | "PlusCircle" | "GraduationCap" | "Users" | "ShieldCheck" | "Landmark" | "Settings"
+  iconName: "BarChart3" | "KeyRound" | "BookOpen" | "FileDown" | "FileText" | "CheckSquare" | "History" | "LayoutDashboard" | "Megaphone" | "PlusCircle" | "GraduationCap" | "Users" | "ShieldCheck" | "Landmark" | "Settings" | "MessageCircle"
 }
 
 const IconMap = {
@@ -29,6 +29,7 @@ const IconMap = {
   ShieldCheck,
   Landmark,
   Settings
+  ,MessageCircle
 }
 
 export function Sidebar({ items, role }: { items: SidebarItem[], role: string }) {

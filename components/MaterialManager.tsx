@@ -105,12 +105,12 @@ export function MaterialManager({ courses }: { courses: {id: string, title: stri
          <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl p-8 hover:bg-slate-100/50 transition-colors">
            <FileUpload 
              accept={mediaType === 'video' ? 'video/*' : mediaType === 'audio' ? 'audio/*' : '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt'}
-             label={mediaType === 'video' ? 'MP4, WebM, or other video up to 512MB' : mediaType === 'audio' ? 'MP3, WAV, or other audio up to 128MB' : 'PDF, Office documents, or text up to 16MB'}
+             label={mediaType === 'video' ? 'MP4, WebM, or other video up to 50MB' : mediaType === 'audio' ? 'MP3, WAV, or other audio up to 10MB' : 'PDF, Office documents, or text up to 16MB'}
              onChange={e => {
                const selected = e.target.files?.[0]
                if (!selected) return
                const typeMatches = mediaType === 'video' ? selected.type.startsWith('video/') : mediaType === 'audio' ? selected.type.startsWith('audio/') : !selected.type.startsWith('audio/') && !selected.type.startsWith('video/')
-               const limit = mediaType === 'video' ? 512 * 1024 * 1024 : mediaType === 'audio' ? 128 * 1024 * 1024 : 16 * 1024 * 1024
+               const limit = mediaType === 'video' ? 50 * 1024 * 1024 : mediaType === 'audio' ? 10 * 1024 * 1024 : 16 * 1024 * 1024
                if (!typeMatches || selected.size > limit) {
                  setFile(null)
                  setError(`Choose a ${mediaType} file within the stated size limit.`)

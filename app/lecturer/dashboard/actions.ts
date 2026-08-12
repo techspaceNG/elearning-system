@@ -91,6 +91,27 @@ export async function updateAssignment(id: string, data: { title: string, deadli
   } catch { return { error: 'Unable to update assignment' } }
 }
 
+export async function extendAssignmentDeadline(id: string, deadlineValue: string) {
+  try {
+    const lecturerId = await requireLecturer()
+    const assignment = await adminDb.collection('assignments').doc(id).get()
+    const deadline = new Date(deadlineValue)
+    if (!assignment.exists || assignment.data()?.lecturerId !== lecturerId || Number.isNaN(deadline.getTime())) return { error: 'Choose a valid assignment and new deadline.' }
+    if (deadline.getTime() <= Date.now()) return { error: 'The new deadline must be in the future.' }
+    await assignment.ref.update({ deadline: deadline.toISOString(), updatedAt: new Date().toISOString() })
+    await createPortalNotifications(await getAcceptedStudentIds(String(assignment.data()?.courseId || '')), { type: 'assignment_published', courseId: String(assignment.data()?.courseId || ''), title: 'Assignment deadline extended', body: `The deadline for ${String(assignment.data()?.title || 'an assignment')} is now ${deadline.toLocaleDateString()}.`, uniqueKey: `deadline_${id}_${deadline.getTime()}` })
+    revalidatePath('/lecturer/dashboard/assignments'); revalidatePath('/student/dashboard/assignments')
+    return { success: true }
+  } catch { return { error: 'Unable to extend the deadline.' } }
+}
+
+export async function updateAnnouncement(id: string, data: { title: string; body: string }) {
+  try { const lecturerId = await requireLecturer(); const announcement = await adminDb.collection('announcements').doc(id).get(); const title = cleanText(data.title, 160); const body = cleanText(data.body, 5000); if (!announcement.exists || announcement.data()?.lecturerId !== lecturerId || !title || !body) return { error: 'Enter a valid announcement.' }; await announcement.ref.update({ title, body, updatedAt: new Date().toISOString() }); revalidatePath('/lecturer/dashboard/announcements'); return { success: true } } catch { return { error: 'Unable to update announcement.' } }
+}
+export async function deleteAnnouncement(id: string) {
+  try { const lecturerId = await requireLecturer(); const announcement = await adminDb.collection('announcements').doc(id).get(); if (!announcement.exists || announcement.data()?.lecturerId !== lecturerId) return { error: 'Announcement not found.' }; await announcement.ref.delete(); revalidatePath('/lecturer/dashboard/announcements'); return { success: true } } catch { return { error: 'Unable to delete announcement.' } }
+}
+
 export async function deleteAssignment(id: string) {
   try {
     const lecturerId = await requireLecturer()

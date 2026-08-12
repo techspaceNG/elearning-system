@@ -1,0 +1,8 @@
+import { MessageCircle } from 'lucide-react'
+import { requireRole } from '@/lib/auth'
+import { adminDb } from '@/lib/firebase/admin'
+import { getEnrolledCourses } from '@/lib/enrollments'
+import { CourseChat } from '@/components/CourseChat'
+
+export const dynamic = 'force-dynamic'
+export default async function StudentMessagesPage() { const { uid } = await requireRole('student'); const [settings, courses] = await Promise.all([adminDb.collection('settings').doc('portal').get(), getEnrolledCourses(uid)]); const conversations = await Promise.all(courses.filter((course) => typeof course.lecturerId === 'string' && course.lecturerId).map(async (course) => { const id = `${course.id}_${uid}`; const messages = await adminDb.collection('conversations').doc(id).collection('messages').orderBy('createdAt', 'asc').limit(100).get(); return { id, title: String(course.title || 'Untitled course'), subtitle: 'Your lecturer', messages: messages.docs.map((doc) => ({ id: doc.id, ...doc.data() } as { id: string; senderId: string; senderName: string; text: string; createdAt: string })) } })); return <div className="space-y-8"><section><div className="flex items-center gap-3"><span className="rounded-xl bg-slate-100 p-2.5"><MessageCircle className="h-5 w-5" /></span><div><p className="text-sm font-medium text-slate-500">Student portal</p><h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">Course messages</h1></div></div><p className="mt-3 text-slate-600">Ask questions directly to the lecturer for an enrolled course.</p></section><CourseChat conversations={conversations} currentUserId={uid} chatEnabled={settings.data()?.chatEnabled !== false} /></div> }

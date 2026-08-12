@@ -35,7 +35,7 @@ export function StudentNotifications({ initialNotifications, compact = false }: 
             <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{notification.body}</p>
             <div className="mt-4 flex items-center gap-3">
               {!notification.isRead && <button type="button" disabled={isPending} onClick={() => markRead(notification.id)} className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-slate-950 disabled:opacity-50">{isPending ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Mark as read</button>}
-              {notification.createdAt && <time className="text-xs text-slate-400" dateTime={notification.createdAt}>{new Date(notification.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</time>}
+              {notification.createdAt && <time className="text-xs text-slate-400" dateTime={notification.createdAt}>{formatNotificationDate(notification.createdAt)}</time>}
             </div>
           </div>
         </div>
@@ -43,4 +43,10 @@ export function StudentNotifications({ initialNotifications, compact = false }: 
     ))}
     {compact && <Link href="/student/dashboard/notifications" className="inline-flex items-center gap-2 text-sm font-medium text-[#0071e3] hover:text-blue-800"><Bell className="h-4 w-4" /> View all notifications</Link>}
   </section>
+}
+
+function formatNotificationDate(value: string) {
+  // A fixed locale and time zone keep server-rendered and Android/browser
+  // hydration output identical, regardless of the visitor's locale.
+  return new Intl.DateTimeFormat('en-GB', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(value))
 }

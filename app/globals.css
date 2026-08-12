@@ -19,3 +19,12 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+
+/* Baseline styles for older Android WebView and Chromium browsers. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, video { max-width: 100%; height: auto; }
+button, input, select, textarea { font: inherit; }
+@keyframes priority-pulse-compat { 0%,100% { opacity: 1; } 50% { opacity: .72; } }
+.priority-announcement { -webkit-animation: priority-pulse-compat 1.8s ease-in-out infinite; animation: priority-pulse-compat 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .priority-announcement { -webkit-animation: none; animation: none; } }
