@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { adminAuth, adminDb } from '@/lib/firebase/admin'
-import { toCsv } from '@/lib/csv'
+import { createBrandedGradeWorkbook } from '@/lib/branded-grade-workbook'
 
 export async function GET(request: Request) {
   try {
@@ -9,18 +9,28 @@ export async function GET(request: Request) {
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     const claims = await adminAuth.verifySessionCookie(session, true)
     const profile = await adminDb.collection('profiles').doc(claims.uid).get()
-    if (profile.data()?.role !== 'lecturer') return NextResponse.json({ error: 'Lecturer access required' }, { status: 403 })
-    const params = new URL(request.url).searchParams
-    const selectedCourseId = params.get('courseId') || ''
-    const selectedAssignmentId = params.get('assignmentId') || ''
-    const assignments = await adminDb.collection('assignments').where('lecturerId', '==', claims.uid).get()
-    const assignmentMap = new Map(assignments.docs.map((doc) => [doc.id, { title: String(doc.data().title || 'Assignment'), courseId: String(doc.data().courseId || '') }]))
-    const allowed = [...assignmentMap.entries()].filter(([id, assignment]) => (!selectedAssignmentId || id === selectedAssignmentId) && (!selectedCourseId || assignment.courseId === selectedCourseId)).map(([id]) => id)
-    if (selectedAssignmentId && !assignmentMap.has(selectedAssignmentId)) return NextResponse.json({ error: 'Assignment not found.' }, { status: 404 })
-    const snapshots = await Promise.all(allowed.map((assignmentId) => adminDb.collection('submissions').where('assignmentId', '==', assignmentId).get()))
-    const submissions = snapshots.flatMap((snapshot) => snapshot.docs)
-    const studentDocs = submissions.length ? await adminDb.getAll(...submissions.map((submission) => adminDb.collection('profiles').doc(String(submission.data().studentId || '')))) : []
-    const rows = submissions.map((submission, index) => { const assignment = assignmentMap.get(submission.data().assignmentId); const student = studentDocs[index]?.data() || {}; return [student.fullName || submission.data().studentName, student.registrationNumber || '', assignment?.title, submission.data().score ?? '', submission.data().submittedAt, submission.data().gradedAt ?? ''] })
-    return new NextResponse(toCsv(['Student', 'Registration number', 'Assignment', 'Score', 'Submitted at', 'Graded at'], rows), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="assignment-grades.csv"' } })
-  } catch { return NextResponse.json({ error: 'Unable to export grades' }, { status: 500 }) }
+    if (profile.data()?.role !== 'lecturer' || profile.data()?.isActive === false) return NextResponse.json({ error: 'Lecturer access required' }, { status: 403 })
+    const courseId = new URL(request.url).searchParams.get('courseId') || ''
+    const course = courseId ? await adminDb.collection('courses').doc(courseId).get() : null
+    if (!course?.exists || course.data()?.lecturerId !== claims.uid) return NextResponse.json({ error: 'Course not found.' }, { status: 404 })
+
+    const [assignmentsSnapshot, enrolmentsSnapshot] = await Promise.all([
+      adminDb.collection('assignments').where('lecturerId', '==', claims.uid).where('courseId', '==', courseId).get(),
+      adminDb.collection('enrollments').where('courseId', '==', courseId).get(),
+    ])
+    const assignments = assignmentsSnapshot.docs.map((doc) => ({ id: doc.id, totalMarks: Number(doc.data().totalMarks || 100) })).sort((a, b) => a.id.localeCompare(b.id))
+    const studentIds = [...new Set(enrolmentsSnapshot.docs.filter((doc) => doc.data().status !== 'pending').map((doc) => String(doc.data().studentId || '')).filter(Boolean))]
+    const [studentDocs, submissionSnapshots] = await Promise.all([
+      studentIds.length ? adminDb.getAll(...studentIds.map((id) => adminDb.collection('profiles').doc(id))) : [],
+      Promise.all(assignments.map((assignment) => adminDb.collection('submissions').where('assignmentId', '==', assignment.id).get())),
+    ])
+    const studentMap = new Map(studentDocs.filter((doc) => doc.exists).map((doc) => [doc.id, doc.data() || {}]))
+    const scoreMap = new Map<string, number>()
+    submissionSnapshots.flatMap((snapshot) => snapshot.docs).forEach((submission) => { const data = submission.data(); if (typeof data.studentId === 'string' && typeof data.assignmentId === 'string' && typeof data.score === 'number') scoreMap.set(`${data.studentId}_${data.assignmentId}`, data.score) })
+    const rows = studentIds.map((studentId) => { const student = studentMap.get(studentId) || {}; const scores = assignments.map((assignment) => scoreMap.get(`${studentId}_${assignment.id}`)); return [student.fullName || 'Student', student.registrationNumber || '—', ...scores.map((score) => score ?? ''), scores.reduce<number>((sum, score) => sum + (score || 0), 0)] })
+    const headers = ['Student name', 'Registration number', ...assignments.map((_, index) => `Assignment ${index + 1}`), 'Total']
+    const workbook = await createBrandedGradeWorkbook({ courseTitle: String(course.data()?.title || 'Course'), headers, rows })
+    const name = String(course.data()?.title || 'course').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase()
+    return new NextResponse(workbook, { headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': `attachment; filename="${name || 'course'}-grade-report.xlsx"` } })
+  } catch { return NextResponse.json({ error: 'Unable to export grade report' }, { status: 500 }) }
 }

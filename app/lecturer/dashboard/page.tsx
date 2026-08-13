@@ -2,6 +2,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { adminAuth, adminDb } from "@/lib/firebase/admin"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
+import Link from "next/link"
 import { BookOpen, CheckSquare, Clock, GraduationCap, Plus, ChevronRight } from "lucide-react"
 
 export const dynamic = 'force-dynamic'
@@ -123,7 +124,7 @@ export default async function LecturerDashboard() {
                 <p className="text-slate-600 font-medium text-sm leading-relaxed mb-6 line-clamp-2">
                   {course.description || "No description provided for this course."}
                 </p>
-                <div className="mt-auto pt-6 border-t border-slate-50 flex items-center justify-between">
+                <Link href={`/lecturer/dashboard/students?course=${encodeURIComponent(course.id)}`} aria-label={`View enrolled students for ${String(course.title || 'this course')}`} className="mt-auto flex items-center justify-between rounded-xl border-t border-slate-50 pt-6 transition hover:bg-blue-50/60 focus:outline-none focus:ring-4 focus:ring-blue-100">
                    <div className="flex items-center gap-2">
                       <div className="flex -space-x-2">
                         {[1, 2, 3].map((i) => (
@@ -132,10 +133,10 @@ export default async function LecturerDashboard() {
                       </div>
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Enrolled Students</span>
                    </div>
-                   <button className="text-blue-600 p-2 hover:bg-blue-50 rounded-xl transition-colors">
+                   <span className="rounded-xl p-2 text-blue-600">
                       <ChevronRight className="w-5 h-5" />
-                   </button>
-                </div>
+                   </span>
+                </Link>
               </CardContent>
             </Card>
           )) : (
